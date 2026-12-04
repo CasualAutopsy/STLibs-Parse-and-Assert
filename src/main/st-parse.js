@@ -12,7 +12,9 @@ const { variables } = SillyTavern.getContext();
 export const STParse = (() => {
     /**
      * Resolves a shorthand scope string into a scope and variable name.
+     *
      * @param {string} arg - the shorthand scope string.
+     *
      * @returns {[string, string]|null} the scope and variable name, or null if the shorthand var isn't found.
      */
     function varScope(arg) {
@@ -29,8 +31,10 @@ export const STParse = (() => {
 
     /**
      * Resolves a shorthand variable to its value.
+     *
      * @param {string} arg - the shorthand string.
      * @param {SlashCommandScope} scope - slash command scope.
+     *
      * @returns {string} the resolved value.
      */
     function resolve(arg, scope) {
@@ -48,7 +52,9 @@ export const STParse = (() => {
     return {
         /**
          * Converts an arg value to a number.
+         *
          * @param {string} arg - The argument value.
+         *
          * @returns {number} the parsed number.
          */
         toNumber(arg) {
@@ -59,8 +65,10 @@ export const STParse = (() => {
 
         /**
          * Converts a shorthand variable or an arg value to a number.
+         *
          * @param {string} arg - The argument value.
          * @param {SlashCommandScope} scope - slash command scope.
+         *
          * @returns {number} the parsed number.
          */
         varToNumber(arg, scope) {
@@ -72,7 +80,9 @@ export const STParse = (() => {
 
         /**
          * Converts an arg value to an integer.
+         *
          * @param {string} arg - The argument value.
+         *
          * @returns {number} the parsed integer.
          */
         toInteger(arg) {
@@ -83,8 +93,10 @@ export const STParse = (() => {
 
         /**
          * Converts a shorthand variable or an arg value to an integer.
+         *
          * @param {string} arg - The argument value.
          * @param {SlashCommandScope} scope - slash command scope.
+         *
          * @returns {number} the parsed integer.
          */
         varToInteger(arg, scope) {
@@ -96,7 +108,9 @@ export const STParse = (() => {
 
         /**
          * Converts an arg value to a float.
+         *
          * @param {string} arg - The argument value.
+         *
          * @returns {number} the parsed float.
          */
         toFloat(arg) {
@@ -107,8 +121,10 @@ export const STParse = (() => {
 
         /**
          * Converts a shorthand variable or an arg value to a float.
+         *
          * @param {string} arg - The argument value.
          * @param {SlashCommandScope} scope - slash command scope.
+         *
          * @returns {number} the parsed float.
          */
         varToFloat(arg, scope) {
@@ -120,7 +136,9 @@ export const STParse = (() => {
 
         /**
          * Converts an arg value to a boolean.
+         *
          * @param {string} arg - The argument value.
+         *
          * @returns {boolean} the parsed boolean.
          */
         toBoolean(arg) {
@@ -131,8 +149,10 @@ export const STParse = (() => {
 
         /**
          * Converts a shorthand variable or an arg value to a boolean.
+         *
          * @param {string} arg - The argument value.
          * @param {SlashCommandScope} scope - slash command scope.
+         *
          * @returns {boolean} the parsed boolean.
          */
         varToBoolean(arg, scope) {
@@ -144,7 +164,9 @@ export const STParse = (() => {
 
         /**
          * Converts an arg value to a value of any type.
+         *
          * @param {string} arg - The argument value.
+         *
          * @returns {string|number|boolean|object|(string|number|boolean|object|null)[]|null} the parsed value.
          */
         parse(arg) {
@@ -160,11 +182,13 @@ export const STParse = (() => {
 
         /**
          * Converts a shorthand variable or an arg value to a value of any type.
+         *
          * @param {string} arg - The argument value.
          * @param {SlashCommandScope} scope - slash command scope.
+         *
          * @returns {string|number|boolean|object|(string|number|boolean|object|null)[]|null} the parsed value.
          */
-        varParse(arg, scope){
+        varParse(arg, scope) {
             const resolved = resolve(arg, scope);
 
             try {
@@ -174,6 +198,27 @@ export const STParse = (() => {
                 if (resolved === 'off') return false;
 
                 return resolved;
+            }
+        },
+
+        /**
+         * Converts an arg value to a DOM compatible value.
+         *
+         * @param {string} arg - The argument value.
+         *
+         * @returns {string|number|string[]} The parsed DOM compatible value.
+         */
+        toDOMValue(arg) {
+            try {
+                const obj = JSON.parse(arg);
+
+                STAssert.isStringArray(obj, '');
+                return obj;
+            } catch {
+                const num = Number(arg);
+                if (!isNaN(num)) return num;
+
+                return arg;
             }
         },
     };
