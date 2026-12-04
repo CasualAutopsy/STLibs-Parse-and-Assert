@@ -5,8 +5,9 @@ const ajv = new Ajv();
 
 
 const { SlashCommandClosure } = await getUnstableContext.module('@slash-commands/SlashCommandClosure');
+const { system_message_types } = await getUnstableContext.module('@scripts/system-messages');
 
-const { SlashCommandEnumValue } = SillyTavern.getContext();
+const { SlashCommandEnumValue, sendSystemMessage } = SillyTavern.getContext();
 
 /**
  * @typedef {import('ajv').ValidateFunction} ValidateFunction
@@ -18,17 +19,11 @@ const { SlashCommandEnumValue } = SillyTavern.getContext();
  */
 
 /**
- * @typedef {object} AssertEnumOptions
- * @property {string|null} [description=null] - The description of the enum.
- * @property {EnumType|null} [type=null] - The type of the enum.
- * @property {string|null} [typeIcon=null] - The icon of the enum.
- */
-
-/**
  * @typedef {object} AssertDocOptions
+ *
  * @property {string|null} [name] - The name of the validator.
- * @property {string|null} [desc] - The description of the validator.
- * @property {string|null} [example] - The example of the expected input.
+ * @property {string|null} [info] - The information about the validator.
+ * @property {string|null} [schema] - The schema of the expected input.
  */
 
 /**
@@ -74,8 +69,10 @@ export class STAssert {
 
     /**
      * Asserts a conditional statement.
+     *
      * @param {boolean} condition - The condition to check.
      * @param {string} msg - The error message to display if the condition is false.
+     *
      * @returns {asserts condition} Asserts that `condition` is true.
      */
     static assert(condition, msg) {
@@ -84,8 +81,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a string.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a string.
+     *
      * @returns {asserts val is string} Asserts that `val` is a string.
      */
     static isString(val, msg) {
@@ -94,8 +93,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a number.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a number.
+     *
      * @returns {asserts val is number} Asserts that `val` is a number.
      */
     static isNumber(val, msg) {
@@ -104,8 +105,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a boolean.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a boolean.
+     *
      * @returns {asserts val is boolean} Asserts that `val` is a boolean.
      */
     static isBoolean(val, msg) {
@@ -114,8 +117,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array.
+     *
      * @returns {asserts val is Array<(string|boolean|number|object|null|undefined)>} Asserts that `val` is an array.
      */
     static isArray(val, msg) {
@@ -124,8 +129,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array of strings.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array of strings.
+     *
      * @returns {asserts val is Array<string>} Asserts that `val` is an array of strings.
      */
     static isStringArray(val, msg) {
@@ -134,8 +141,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array of numbers.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array of numbers.
+     *
      * @returns {asserts val is Array<number>} Asserts that `val` is an array of numbers.
      */
     static isNumberArray(val, msg) {
@@ -144,8 +153,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array of booleans.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array of booleans.
+     *
      * @returns {asserts val is Array<boolean>} Asserts that `val` is an array of booleans.
      */
     static isBooleanArray(val, msg) {
@@ -154,8 +165,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an object.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an object.
+     *
      * @returns {asserts val is object} Asserts that `val` is an object.
      */
     static isObject(val, msg) {
@@ -164,9 +177,11 @@ export class STAssert {
 
     /**
      * Asserts if a value matches a regular expression.
+     *
      * @param {string} val - The value to check.
      * @param {RegExp} regex - The regular expression to match against.
      * @param {string} msg - The error message to display if the value does not match.
+     *
      * @returns {asserts regex} Asserts that `val` matches the given RegEx.
      */
     static matchRegEx(val, regex, msg) {
@@ -175,8 +190,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a slash command closure.
+     *
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a closure.
+     *
      * @returns {asserts val is SlashCommandClosure} Asserts that `val` is a `SlashCommandClosure`.
      */
     static isClosure(val, msg) {
@@ -190,6 +207,7 @@ export class STAssert {
 export class ExtAssert {
     /**
      * Creates a new ExtAssert instance for developer use.
+     *
      * @param {string} id - The identifier for the ExtAssert instance.
      */
     constructor(id) {
@@ -205,13 +223,14 @@ export class ExtAssert {
 
     /**
      * Adds a validator to the map.
+     *
      * @param {string} id - The id of the validator.
      * @param {JSONSchema} schema - The schema to validate against.
-     * @param {AssertEnumOptions} [enumOptions] - The enum options for the enum.
      * @param {AssertDocOptions} [docOptions] - The documentation options for the validator.
+     *
      * @returns {void}
      */
-    addValidator(id, schema, enumOptions, docOptions) {
+    addValidator(id, schema, docOptions) {
         if (!(typeof id === 'string')) throw new TypeError('[ST-PA|ExtAssert - addValidator] The "name" argument must be a string.');
 
         this.validators.set(id, ajv.compile(schema));
@@ -220,7 +239,9 @@ export class ExtAssert {
 
     /**
      * Removes a validator from the map.
+     *
      * @param {string} name - The name of the validator to remove.
+     *
      * @returns {void}
      */
     removeValidator(name) {
@@ -230,6 +251,7 @@ export class ExtAssert {
 
     /**
      * Clears all validators from the map.
+     *
      * @returns {void}
      */
     clearValidators() {
@@ -239,9 +261,11 @@ export class ExtAssert {
 
     /**
      * Asserts if a value matches a schema.
+     *
      * @param {string} schemaName - The name of the schema to validate against.
      * @param {AssertInput} val - The value to check.
      * @param {string} msg - The error message to display if the value does not match.
+     *
      * @returns {asserts schemaName} Asserts that `val` conforms to the schema.
      */
     assert(schemaName, val, msg) {
@@ -256,6 +280,7 @@ export class ExtAssert {
 
     /**
      * Provides a list of enum values for slash commands based on the validator names.
+     *
      * @returns {SlashCommandEnumValue[]} An array of `SlashCommandEnumValue` instances.
      */
     slashEnumProvider() {
@@ -267,7 +292,9 @@ export class ExtAssert {
 
     /**
      * Initializes the assert slash command.
+     *
      * @param {string} helpString - The help string for the command.
+     *
      * @returns {Promise<void>}
      */
     async initAssertCommand(helpString) {
@@ -330,6 +357,7 @@ export class ExtAssert {
 
     /**
      * Provides documentation for all validators in the map.
+     *
      * @param {string} helpString - The help string for the command.
      */
     async initDocCommand(helpString) {
@@ -340,7 +368,6 @@ export class ExtAssert {
         SlashCommandParser.addCommandObject(SlashCommand.fromProps({
             name: `${this.id}-schema-docs`,
             callback: async (_, __) => {
-                const ctx = SillyTavern.getContext();
                 const validators = this.documentation.keys();
 
                 const docs = [];
@@ -350,21 +377,21 @@ export class ExtAssert {
                     if (doc === undefined) continue;
 
                     if (doc.name !== undefined)
-                        section.push(`#### ${doc.name}`);
+                        section.push(doc.name);
 
-                    if (doc.desc !== undefined)
-                        section.push(`${doc.desc}`);
+                    if (doc.info !== undefined)
+                        section.push(doc.info);
 
-                    if (doc.example !== undefined)
-                        section.push(`\`\`\`json\n${doc.example}\n\`\`\``);
+                    if (doc.schema !== undefined)
+                        section.push(doc.schema);
 
-                    docs.push(section.join('\n\n'));
+                    docs.push(section.join('<br>'));
                 }
 
-                const joined_docs = docs.join('\n\n---\n\n');
+                const joined_docs = docs.join('<br><hr><br>');
 
 
-                ctx.sendSystemMessage('generic', joined_docs);
+                sendSystemMessage(system_message_types.HELP, joined_docs);
 
                 // @ts-expect-error - SillyTavern typing issue.
                 return _._scope.pipe;
@@ -374,3 +401,4 @@ export class ExtAssert {
         }));
     }
 }
+
