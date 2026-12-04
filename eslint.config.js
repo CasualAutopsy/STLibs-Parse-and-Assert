@@ -23,7 +23,18 @@ export default defineConfig([
         plugins: { js },
         extends: ['js/recommended'],
         rules: {
-            'prefer-const': 'error',
+            // Async Rules
+            'no-await-in-loop': 'warn',
+            'no-promise-executor-return': 'error',
+            'require-atomic-updates': 'error',
+
+            // Array Rules
+            'array-callback-return': ['error', { checkForEach: true }],
+
+            // Object Rules
+            'object-curly-spacing': ['error', 'always'],
+
+            // Variable Rules
             'no-unused-vars': [
                 'error',
                 {
@@ -31,21 +42,23 @@ export default defineConfig([
                     'argsIgnorePattern': '^_+$',
                 },
             ],
+            'prefer-const': 'error',
+            'no-var': 'error',
+
+            // Formatting Rules
+            'indent': ['error', 4, { SwitchCase: 1, FunctionDeclaration: { parameters: 'first' } }],
+            'no-irregular-whitespace': ['error', { skipStrings: true, skipTemplates: true }],
+            'quotes': ['error', 'single'],
+
+
             'no-control-regex': 'off',
             'no-constant-condition': ['error', { checkLoops: false }],
             'require-yield': 'off',
-            'quotes': ['error', 'single'],
-            'semi': ['error', 'always'],
-            'indent': ['error', 4, { SwitchCase: 1, FunctionDeclaration: { parameters: 'first' } }],
-            'comma-dangle': ['error', 'always-multiline'],
-            'eol-last': ['error', 'always'],
-            'no-trailing-spaces': 'error',
-            'object-curly-spacing': ['error', 'always'],
-            'space-infix-ops': 'error',
             'no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
             'no-cond-assign': 'error',
             'no-unneeded-ternary': 'error',
-            'no-irregular-whitespace': ['error', { skipStrings: true, skipTemplates: true }],
+            'no-self-compare': 'error',
+            'no-template-curly-in-string': 'error',
         },
     },
     {
@@ -65,6 +78,25 @@ export default defineConfig([
         extends: ['jsdoc/flat/recommended-mixed'],
         rules: {
             'jsdoc/require-description': ['warn', { descriptionStyle: 'body' }],
+            'jsdoc/tag-lines': ['warn', 'any', { 'startLines': 1 }],
+            'jsdoc/sort-tags': [
+                'warn',
+                {
+                    'linesBetween': 1,
+                    'tagSequence': [
+                        // Type Defs
+                        { 'tags': ['typedef'] },
+                        { 'tags': ['prop'] },
+
+                        // Functions
+                        { 'tags': ['async','function','method','callback'] },
+                        { 'tags': ['template'] },
+                        { 'tags': ['param'] },
+                        { 'tags': ['returns'] },
+                        { 'tags': ['throws'] },
+                    ],
+                },
+            ],
         },
     },
     {
