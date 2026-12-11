@@ -163,45 +163,6 @@ export const STParse = (() => {
         },
 
         /**
-         * Converts an arg value to a value of any type.
-         *
-         * @param {string} arg - The argument value.
-         *
-         * @returns {string|number|boolean|object|(string|number|boolean|object|null)[]|null} the parsed value.
-         */
-        parse(arg) {
-            try {
-                return JSON.parse(arg);
-            } catch {
-                if (arg === 'on') return true;
-                if (arg === 'off') return false;
-
-                return arg;
-            }
-        },
-
-        /**
-         * Converts a shorthand variable or an arg value to a value of any type.
-         *
-         * @param {string} arg - The argument value.
-         * @param {SlashCommandScope} scope - slash command scope.
-         *
-         * @returns {string|number|boolean|object|(string|number|boolean|object|null)[]|null} the parsed value.
-         */
-        varParse(arg, scope) {
-            const resolved = resolve(arg, scope);
-
-            try {
-                return JSON.parse(resolved);
-            } catch {
-                if (resolved === 'on') return true;
-                if (resolved === 'off') return false;
-
-                return resolved;
-            }
-        },
-
-        /**
          * Converts an arg value to a DOM compatible value.
          *
          * @param {string} arg - The argument value.
@@ -221,5 +182,142 @@ export const STParse = (() => {
                 return arg;
             }
         },
+
+        /**
+         * Converts an arg value to a value of any type.
+         *
+         * @param {string} arg - The argument value.
+         *
+         * @returns {unknown} the parsed value.
+         */
+        parse(arg) {
+            try {
+                return JSON.parse(arg);
+            } catch {
+                if (arg === 'on') return true;
+                if (arg === 'off') return false;
+
+                return arg;
+            }
+        },
+
+        /**
+         * Converts a shorthand variable or an arg value to a value of any type.
+         *
+         * @param {string} arg - The argument value.
+         * @param {SlashCommandScope} scope - slash command scope.
+         *
+         * @returns {unknown} the parsed value.
+         */
+        varParse(arg, scope) {
+            const resolved = resolve(arg, scope);
+
+            try {
+                return JSON.parse(resolved);
+            } catch {
+                if (resolved === 'on') return true;
+                if (resolved === 'off') return false;
+
+                return resolved;
+            }
+        },
+
+        /**
+         * Converts a shorthand variable or an arg value to a value of any type.
+         * Gives shorthand variables mutability.
+         *
+         * @param {string} arg - The argument value.
+         * @param {SlashCommandScope} slashScope - slash command scope.
+         *
+         * @returns {{get: () => unknown, set: (value: unknown) => void}} the mutable variable functions.
+         */
+        mutParse(arg, slashScope) {
+            const [var_scope, var_name] = varScope(arg) || [null, null];
+
+            switch (var_scope) {
+                case 'scope':
+                    if (slashScope.existsVariable(var_name)) {
+                        const
+                            getter = ( ) => this.parse(slashScope.getVariable(var_name)),
+                            setter = (
+                                /** @type {unknown} */
+                                value
+                            ) => slashScope.setVariable(
+                                var_name,
+                                typeof value === 'object'
+                                    ? JSON.stringify(value)
+                                    : typeof value === 'string'
+                                        ? value
+                                        : String(value),
+                            );
+
+                        return {
+                            get: getter,
+                            set: setter,
+                        };
+                    } else {
+
+                        throw new Error('No such variable: ' + var_name + '(Scope)');
+                    }
+                case 'local':
+                    if (variables.local.has(var_name)) {
+                        const
+                            getter = ( ) => this.parse(variables.local.get(var_name)),
+                            setter = (
+                                /** @type {unknown} */
+                                value
+                            ) => variables.local.set(
+                                var_name,
+                                typeof value === 'object'
+                                    ? JSON.stringify(value)
+                                    : typeof value === 'string'
+                                        ? value
+                                        : String(value),
+                            );
+
+                        return {
+                            get: getter,
+                            set: setter,
+                        };
+                    } else {
+
+                        throw new Error('No such variable: ' + var_name + '(Local)');
+                    }
+                case 'global':
+                    if (variables.global.has(var_name)) {
+                        const
+                            getter = ( ) => this.parse(variables.global.get(var_name)),
+                            setter = (
+                                /** @type {unknown} */
+                                value
+                            ) => variables.global.set(
+                                var_name,
+                                typeof value === 'object'
+                                    ? JSON.stringify(value)
+                                    : typeof value === 'string'
+                                        ? value
+                                        : String(value),
+                            );
+
+                        return {
+                            get: getter,
+                            set: setter,
+                        };
+                    } else {
+
+                        throw new Error('No such variable: ' + var_name + '(Global)');
+                    }
+                default: {
+                    const
+                        getter = ( ) => this.parse(arg),
+                        setter = (/** @type {unknown} */_) => {};
+
+                    return {
+                        get: getter,
+                        set: setter,
+                    };
+                }
+            }
+        }
     };
 })();
