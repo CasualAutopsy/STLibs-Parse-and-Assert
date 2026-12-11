@@ -18,6 +18,7 @@ const { SlashCommandEnumValue } = SillyTavern.getContext();
 
 /**
  * @typedef {object} AssertEnumOptions
+ *
  * @property {string|null} [description=null] - The description of the enum.
  * @property {EnumType|null} [type=null] - The type of the enum.
  * @property {string|null} [typeIcon=null] - The icon of the enum.
@@ -28,10 +29,6 @@ const { SlashCommandEnumValue } = SillyTavern.getContext();
  * @property {string|null} [name] - The name of the validator.
  * @property {string|null} [desc] - The description of the validator.
  * @property {string|null} [example] - The example of the expected input.
- */
-
-/**
- * @typedef {string|boolean|number|object|(string|boolean|number|object)[]|null|undefined} AssertInput
  */
 
 
@@ -73,8 +70,10 @@ export class STAssert {
 
     /**
      * Asserts a conditional statement.
+     *
      * @param {boolean} condition - The condition to check.
      * @param {string} msg - The error message to display if the condition is false.
+     *
      * @returns {asserts condition} Asserts that `condition` is true.
      */
     static assert(condition, msg) {
@@ -83,8 +82,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a string.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a string.
+     *
      * @returns {asserts val is string} Asserts that `val` is a string.
      */
     static isString(val, msg) {
@@ -93,8 +94,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a number.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a number.
+     *
      * @returns {asserts val is number} Asserts that `val` is a number.
      */
     static isNumber(val, msg) {
@@ -103,8 +106,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a boolean.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a boolean.
+     *
      * @returns {asserts val is boolean} Asserts that `val` is a boolean.
      */
     static isBoolean(val, msg) {
@@ -113,9 +118,11 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array.
-     * @returns {asserts val is Array<(string|boolean|number|object|null|undefined)>} Asserts that `val` is an array.
+     *
+     * @returns {asserts val is Array<unknown>} Asserts that `val` is an array.
      */
     static isArray(val, msg) {
         if (!Array.isArray(val)) throw new TypeError(msg);
@@ -123,8 +130,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array of strings.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array of strings.
+     *
      * @returns {asserts val is Array<string>} Asserts that `val` is an array of strings.
      */
     static isStringArray(val, msg) {
@@ -133,8 +142,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array of numbers.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array of numbers.
+     *
      * @returns {asserts val is Array<number>} Asserts that `val` is an array of numbers.
      */
     static isNumberArray(val, msg) {
@@ -143,8 +154,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an array of booleans.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an array of booleans.
+     *
      * @returns {asserts val is Array<boolean>} Asserts that `val` is an array of booleans.
      */
     static isBooleanArray(val, msg) {
@@ -153,8 +166,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is an object.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not an object.
+     *
      * @returns {asserts val is object} Asserts that `val` is an object.
      */
     static isObject(val, msg) {
@@ -163,9 +178,11 @@ export class STAssert {
 
     /**
      * Asserts if a value matches a regular expression.
+     *
      * @param {string} val - The value to check.
      * @param {RegExp} regex - The regular expression to match against.
      * @param {string} msg - The error message to display if the value does not match.
+     *
      * @returns {asserts regex} Asserts that `val` matches the given RegEx.
      */
     static matchRegEx(val, regex, msg) {
@@ -174,8 +191,10 @@ export class STAssert {
 
     /**
      * Asserts if a value is a slash command closure.
-     * @param {AssertInput} val - The value to check.
+     *
+     * @param {unknown} val - The value to check.
      * @param {string} msg - The error message to display if the value is not a closure.
+     *
      * @returns {asserts val is SlashCommandClosure} Asserts that `val` is a `SlashCommandClosure`.
      */
     static isClosure(val, msg) {
